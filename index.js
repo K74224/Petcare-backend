@@ -11,6 +11,8 @@ const serviceRouter = require('./routes/serviceRoutes');
 const appointmentRouter = require('./routes/appointmentRoutes');
 const adminRouter = require('./routes/adminRoutes');
 
+const countdownReleaseAt = new Date('2026-12-16T00:00:00+02:00');
+
 const app = express();
 app.disable('x-powered-by');
 
@@ -30,6 +32,18 @@ app.get('/api/health', async (req, res) => {
         console.error('Database error:', error.code || error.name);
         return res.status(500).json({ message: 'Database error' });
     }
+});
+
+app.get('/api/countdown', (req, res) => {
+    const serverTime = new Date(Date.now());
+    const secondsUntilRelease = (countdownReleaseAt.getTime() - serverTime.getTime()) / 1000;
+    const remainingSeconds = Math.max(0, Math.ceil(secondsUntilRelease));
+
+    return res.status(200).json({
+        releaseAt: countdownReleaseAt.toISOString(),
+        serverTime: serverTime.toISOString(),
+        remainingSeconds
+    });
 });
 
 app.use(['/auth', '/api/auth'], authRouter);
